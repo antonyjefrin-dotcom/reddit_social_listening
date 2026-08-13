@@ -1,0 +1,31 @@
+personalization
+customer engagement
+journey orchestration
+multi-channel marketing
+omnichannel marketing
+customer retention
+behavioral analytics
+customer data platform
+CDP
+product experience
+nudges
+A/B testing
+feature flags
+user onboarding
+email marketing
+email API
+AMP email
+app push notifications
+in-app messages
+web push notifications
+web messages
+SMS marketing
+voice campaigns
+WhatsApp marketing
+RCS messaging
+agentic marketing
+search and product discovery
+CPaaS
+churn
+cart abandonment
+marketing automation

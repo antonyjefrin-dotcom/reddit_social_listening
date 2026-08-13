@@ -1,0 +1,121 @@
+name,category
+Adobe Target,Personalization
+Barilliance,Personalization
+Baynote,Personalization
+BazaarVoice,Personalization
+Blueshift,Personalization
+Bronto,Personalization
+Certona,Personalization
+Connectif,Personalization
+CQuotient,Personalization
+DynamicYield,Personalization
+eMarSys,Personalization
+Evergage,Personalization
+Findify,Personalization
+LimeSpot,Personalization
+Monetate,Personalization
+Nextopia,Personalization
+Nosto,Personalization
+Optimizely,Personalization
+Qubit,Personalization
+Recommendify,Personalization
+Reflektion,Personalization
+Retail Rocket,Personalization
+Scarab Research,Personalization
+SiteSpect,Personalization
+Trbo,Personalization
+Unbxd,Personalization
+Wigzo,Personalization
+Active Campaign,Marketing Automation/CEP
+Adobe Marketing Cloud,Marketing Automation/CEP
+Blueshift,Marketing Automation/CEP
+Braze,Marketing Automation/CEP
+Bronto,Marketing Automation/CEP
+Cheetah Digital,Marketing Automation/CEP
+CleverTap,Marketing Automation/CEP
+Custora,Marketing Automation/CEP
+DotDigital,Marketing Automation/CEP
+Drip,Marketing Automation/CEP
+E-Goi,Marketing Automation/CEP
+eMarSys,Marketing Automation/CEP
+Episerver,Marketing Automation/CEP
+Haravan,Marketing Automation/CEP
+Hubspot,Marketing Automation/CEP
+Insider,Marketing Automation/CEP
+Iterable,Marketing Automation/CEP
+Klaviyo,Marketing Automation/CEP
+Listrak,Marketing Automation/CEP
+MailChimp,Marketing Automation/CEP
+Marketo,Marketing Automation/CEP
+MoEngage,Marketing Automation/CEP
+Ometria,Marketing Automation/CEP
+Omnisend,Marketing Automation/CEP
+Optimove,Marketing Automation/CEP
+Oracle Marketing Cloud,Marketing Automation/CEP
+Reflektion,Marketing Automation/CEP
+Responsys,Marketing Automation/CEP
+Salesforce Marketing Cloud,Marketing Automation/CEP
+SALESmanago,Marketing Automation/CEP
+Selligent,Marketing Automation/CEP
+Sendlane,Marketing Automation/CEP
+WebEngage,Marketing Automation/CEP
+Wigzo,Marketing Automation/CEP
+Zaius,Marketing Automation/CEP
+Ajax Search Lite,Search/Unbxd
+Algolia,Search/Unbxd
+Bloomreach,Search/Unbxd
+Boost Commerce,Search/Unbxd
+Cludo,Search/Unbxd
+Coveo,Search/Unbxd
+Doofinder,Search/Unbxd
+Elastic Suite,Search/Unbxd
+Episerver Search Navigation,Search/Unbxd
+Findologic,Search/Unbxd
+Instant Search Plus,Search/Unbxd
+Klevu,Search/Unbxd
+Sajari,Search/Unbxd
+Search and Filter,Search/Unbxd
+Searchanise,Search/Unbxd
+Searchspring,Search/Unbxd
+Site Search 360,Search/Unbxd
+Slickstream,Search/Unbxd
+SOLR,Search/Unbxd
+Swiftype,Search/Unbxd
+BigCommerce,Ecommerce Platform
+Magento,Ecommerce Platform
+Salesforce Commerce Cloud,Ecommerce Platform
+OpenCart,Ecommerce Platform
+Shopify,Ecommerce Platform
+WooCommerce,Ecommerce Platform
+Prestashop,Ecommerce Platform
+AWeber,ESP
+Campaign Monitor,ESP
+Constant Contact,ESP
+GetResponse,ESP
+Mailchimp,ESP
+Mailgun,ESP
+Mailjet,ESP
+Mandrill,ESP
+SendGrid,ESP
+SendinBlue,ESP
+Sailthru,ESP
+Oracle Eloqua,ESP
+Cordova,PX/AppBuilt
+Flutter,PX/AppBuilt
+Ionic,PX/AppBuilt
+Unity,PX/AppBuilt
+Xamarin,PX/AppBuilt
+React Native,PX/AppBuilt
+Native,PX/AppBuilt
+Accengage,SDK/PX
+Adobe Mobile,SDK/PX
+Airship,SDK/PX
+Apptentive,SDK/PX
+Braze,SDK/PX
+CleverTap,SDK/PX
+Insider,SDK/PX
+Leanplum,SDK/PX
+MoEngage,SDK/PX
+OneSignal,SDK/PX
+PushWoosh,SDK/PX
+WebEngage,SDK/PX

@@ -1,0 +1,310 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Netcore Reddit Social Listening</title>
+<style>
+  :root {
+    color-scheme: dark;
+    --page: #0d0d0d;
+    --surface: #1a1a19;
+    --ink: #ffffff;
+    --ink-2: #c3c2b7;
+    --muted: #898781;
+    --border: rgba(255,255,255,0.10);
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--page); color: var(--ink);
+    font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+  .wrap { max-width: 1180px; margin: 0 auto; padding: 28px 20px 60px; }
+  h1 { font-size: 1.5rem; margin: 0 0 4px 0; }
+  .subtitle { color: var(--muted); font-size: 0.9rem; margin-bottom: 22px; }
+
+  .layout { display: grid; grid-template-columns: 220px 1fr; gap: 24px; align-items: start; }
+  @media (max-width: 820px) { .layout { grid-template-columns: 1fr; } }
+
+  .sidebar {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+    padding: 16px; position: sticky; top: 20px;
+  }
+  .sidebar h4 { margin: 0 0 10px 0; font-size: 0.85rem; color: var(--ink-2); text-transform: uppercase; letter-spacing: .04em; }
+  .sub-checkbox { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; font-size: 0.88rem; color: var(--ink-2); }
+  .sub-checkbox input { accent-color: #3987e5; }
+  .slider-row { margin-top: 18px; }
+  .slider-row label { font-size: 0.85rem; color: var(--ink-2); display:block; margin-bottom: 6px; }
+  .slider-row input[type=range] { width: 100%; accent-color: #3987e5; }
+  .slider-val { color: var(--ink); font-size: 0.85rem; margin-top: 4px; }
+
+  .kpi-row { display: flex; gap: 14px; margin-bottom: 20px; flex-wrap: wrap; }
+  .kpi-tile { flex: 1; min-width: 150px; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 16px 18px; }
+  .kpi-label { color: var(--muted); font-size: 0.75rem; text-transform: uppercase; letter-spacing: .04em; margin-bottom: 6px; }
+  .kpi-value { font-size: 1.7rem; font-weight: 700; line-height: 1.1; }
+  .kpi-sub { color: var(--ink-2); font-size: 0.75rem; margin-top: 4px; }
+
+  .tabs { display: flex; gap: 6px; margin-bottom: 16px; border-bottom: 1px solid var(--border); }
+  .tab-btn {
+    background: none; border: none; color: var(--muted); font-size: 0.95rem;
+    padding: 10px 16px; cursor: pointer; border-bottom: 2px solid transparent;
+  }
+  .tab-btn.active { color: var(--ink); border-bottom-color: #3987e5; }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  .section-header { display: flex; align-items: center; gap: 10px; margin: 22px 0 10px 0; }
+  .section-header .swatch { width: 10px; height: 10px; border-radius: 3px; }
+  .section-header h3 { margin: 0; font-size: 1.05rem; }
+  .section-count { color: var(--muted); font-size: 0.85rem; }
+
+  .post-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 16px 18px; margin-bottom: 12px; }
+  .post-title a { color: var(--ink); text-decoration: none; font-weight: 600; font-size: 1.0rem; }
+  .post-title a:hover { color: #6da7ec; text-decoration: underline; }
+  .post-meta { color: var(--muted); font-size: 0.8rem; margin: 2px 0 10px 0; }
+  .post-summary { color: var(--ink-2); font-size: 0.9rem; margin-bottom: 8px; }
+  .post-field { color: var(--muted); font-size: 0.83rem; margin-top: 4px; }
+  .post-field b { color: var(--ink-2); }
+
+  .badge { display: inline-flex; align-items: center; gap: 5px; padding: 3px 10px; border-radius: 999px; font-size: 0.72rem; font-weight: 600; margin-right: 6px; white-space: nowrap; }
+  .badge-dot { width: 7px; height: 7px; border-radius: 50%; display: inline-block; }
+
+  table { width: 100%; border-collapse: collapse; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; }
+  th, td { text-align: left; padding: 10px 14px; font-size: 0.88rem; border-bottom: 1px solid var(--border); }
+  th { color: var(--muted); font-weight: 600; text-transform: uppercase; font-size: 0.72rem; letter-spacing: .03em; }
+  tr:last-child td { border-bottom: none; }
+
+  details.comp-expander { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; margin-top: 10px; padding: 10px 16px; }
+  details.comp-expander summary { cursor: pointer; font-weight: 600; padding: 4px 0; }
+  .empty-note { color: var(--muted); background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 14px 18px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>🎧 Netcore Reddit Social Listening — Test Run</h1>
+  <div class="subtitle">Static snapshot · reads only from the last local pipeline run</div>
+
+  <div class="layout">
+    <div class="sidebar">
+      <h4>Filters</h4>
+      <div id="subreddit-filters"></div>
+      <div class="slider-row">
+        <label for="relevance-slider">Minimum relevance score</label>
+        <input type="range" id="relevance-slider" min="1" max="10" value="1" />
+        <div class="slider-val" id="relevance-val">1</div>
+      </div>
+    </div>
+
+    <div>
+      <div class="kpi-row" id="kpi-row"></div>
+
+      <div class="tabs">
+        <button class="tab-btn active" data-tab="pain">Pain Points</button>
+        <button class="tab-btn" data-tab="comp">Competitor Mentions</button>
+      </div>
+
+      <div class="tab-panel active" id="tab-pain"></div>
+      <div class="tab-panel" id="tab-comp"></div>
+    </div>
+  </div>
+</div>
+
+<script src="data.js"></script>
+<script>
+const CATEGORICAL_HUES = ["#3987e5","#d95926","#199e70","#c98500","#d55181","#008300","#9085e9","#e66767"];
+const STATUS = { good: "#0ca30c", warning: "#fab219", serious: "#ec835a", critical: "#d03b3b" };
+const SENTIMENT_COLOR = { positive: STATUS.good, negative: STATUS.critical, neutral: "#898781" };
+const RELEVANCE_STEPS = [[0,3,"#184f95"],[4,6,"#2a78d6"],[7,8,"#6da7ec"],[9,10,"#b7d3f6"]];
+const KNOWN_CATEGORIES = ["personalization","customer_retention","email_marketing","push_notifications",
+  "whatsapp_marketing","omnichannel","cdp_data","search_discovery","marketing_automation",
+  "agentic_marketing","tool_evaluation","pricing_complaint","other"];
+const CATEGORY_COLOR = {};
+KNOWN_CATEGORIES.forEach((c,i) => CATEGORY_COLOR[c] = CATEGORICAL_HUES[i % CATEGORICAL_HUES.length]);
+
+const DATA = window.DASHBOARD_DATA || { posts: [], posts_fetched: 0, credits_used: 0, credits_cost: 0 };
+
+function validAnalysis(post) {
+  const a = post.analysis || {};
+  return ("error" in a) ? null : a;
+}
+function relevanceColor(score) {
+  score = parseInt(score) || 0;
+  for (const [lo, hi, color] of RELEVANCE_STEPS) if (score >= lo && score <= hi) return color;
+  return RELEVANCE_STEPS[0][2];
+}
+function relevanceBadge(score) {
+  const color = relevanceColor(score);
+  return `<span class="badge" style="background:rgba(255,255,255,0.06); color:${color}; border:1px solid ${color}55;">${score}/10 relevance</span>`;
+}
+function sentimentBadge(sentiment) {
+  const color = SENTIMENT_COLOR[sentiment] || SENTIMENT_COLOR.neutral;
+  return `<span class="badge" style="background:${color}22; color:${color}; border:1px solid ${color}55;"><span class="badge-dot" style="background:${color};"></span>${sentiment}</span>`;
+}
+function categoryColor(cat) { return CATEGORY_COLOR[cat] || "#898781"; }
+function esc(s) { return (s ?? "").toString().replace(/[&<>"']/g, m => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m])); }
+
+const validPosts = DATA.posts.filter(p => validAnalysis(p));
+const allSubreddits = [...new Set(validPosts.map(p => p.subreddit || p._subreddit || "unknown"))].sort();
+
+let state = { subreddits: new Set(allSubreddits), minRelevance: 1 };
+
+function buildSidebar() {
+  const container = document.getElementById("subreddit-filters");
+  container.innerHTML = allSubreddits.map(sub => `
+    <label class="sub-checkbox">
+      <input type="checkbox" checked data-sub="${esc(sub)}" />
+      r/${esc(sub)}
+    </label>`).join("");
+  container.querySelectorAll("input[type=checkbox]").forEach(cb => {
+    cb.addEventListener("change", () => {
+      if (cb.checked) state.subreddits.add(cb.dataset.sub);
+      else state.subreddits.delete(cb.dataset.sub);
+      render();
+    });
+  });
+  const slider = document.getElementById("relevance-slider");
+  slider.addEventListener("input", () => {
+    state.minRelevance = parseInt(slider.value);
+    document.getElementById("relevance-val").textContent = slider.value;
+    render();
+  });
+}
+
+function getFiltered() {
+  return validPosts.filter(p => {
+    const sub = p.subreddit || p._subreddit || "unknown";
+    const a = validAnalysis(p);
+    const score = parseInt(a.relevance_score) || 0;
+    return state.subreddits.has(sub) && score >= state.minRelevance;
+  });
+}
+
+function renderKpis(filtered) {
+  const avgRel = filtered.length
+    ? (filtered.reduce((s,p) => s + (parseInt(validAnalysis(p).relevance_score)||0), 0) / filtered.length).toFixed(1)
+    : "0.0";
+  const tiles = [
+    ["Posts Fetched", DATA.posts_fetched, "Step 1"],
+    ["Posts Matched", validPosts.length, "Step 2 keyword/competitor hits"],
+    ["Shown (filtered)", filtered.length, "after sidebar filters"],
+    ["Avg Relevance", `${avgRel}/10`, "of filtered posts"],
+    ["Reddit Credits Used", DATA.credits_used, `~$${DATA.credits_cost} spent`],
+  ];
+  document.getElementById("kpi-row").innerHTML = tiles.map(([label,value,sub]) => `
+    <div class="kpi-tile">
+      <div class="kpi-label">${label}</div>
+      <div class="kpi-value">${value}</div>
+      <div class="kpi-sub">${sub}</div>
+    </div>`).join("");
+}
+
+function renderPainPoints(filtered) {
+  const el = document.getElementById("tab-pain");
+  if (!filtered.length) { el.innerHTML = '<div class="empty-note">No posts match the current filters.</div>'; return; }
+
+  const byCategory = {};
+  filtered.forEach(p => {
+    const cat = validAnalysis(p).pain_point_category || "other";
+    (byCategory[cat] = byCategory[cat] || []).push(p);
+  });
+  const orderedCats = Object.keys(byCategory).sort((a,b) => {
+    const maxA = Math.max(...byCategory[a].map(p => parseInt(validAnalysis(p).relevance_score)||0));
+    const maxB = Math.max(...byCategory[b].map(p => parseInt(validAnalysis(p).relevance_score)||0));
+    return maxB - maxA;
+  });
+
+  let html = "";
+  orderedCats.forEach(cat => {
+    const posts = byCategory[cat].slice().sort((a,b) =>
+      (parseInt(validAnalysis(b).relevance_score)||0) - (parseInt(validAnalysis(a).relevance_score)||0));
+    const color = categoryColor(cat);
+    const label = cat.replace(/_/g, " ").replace(/\b\w/g, c => c.toUpperCase());
+    html += `<div class="section-header"><span class="swatch" style="background:${color};"></span><h3>${label}</h3><span class="section-count">(${posts.length})</span></div>`;
+    posts.forEach(p => {
+      const a = validAnalysis(p);
+      const sub = p.subreddit || p._subreddit || "unknown";
+      const comps = a.competitors_mentioned || [];
+      const solutions = a.solutions_requested;
+      const netcoreAngle = a.netcore_angle;
+      html += `<div class="post-card">
+        <div class="post-title"><a href="${esc(p.url||'#')}" target="_blank" rel="noopener">${esc(p.title||"(untitled)")}</a></div>
+        <div class="post-meta">r/${esc(sub)} · ${esc(p.upvotes ?? "?")} upvotes</div>
+        <div style="margin-bottom:10px;">${relevanceBadge(a.relevance_score ?? "?")}
+          <span class="badge" style="border:1px solid ${color}; color:${color}; background:${color}18;">${label}</span></div>
+        <div class="post-summary">${esc(a.pain_point_summary||"")}</div>
+        ${solutions ? `<div class="post-field"><b>Looking for:</b> ${esc(solutions)}</div>` : ""}
+        ${(netcoreAngle && netcoreAngle.toLowerCase() !== "not applicable") ? `<div class="post-field"><b>Netcore angle:</b> ${esc(netcoreAngle)}</div>` : ""}
+        ${comps.length ? `<div class="post-field"><b>Competitors mentioned:</b> ${esc(comps.join(", "))}</div>` : ""}
+      </div>`;
+    });
+  });
+  el.innerHTML = html;
+}
+
+function renderCompetitors(filtered) {
+  const el = document.getElementById("tab-comp");
+  const byCompetitor = {};
+  filtered.forEach(p => {
+    const a = validAnalysis(p);
+    const comps = a.competitors_mentioned || [];
+    const sentiments = a.sentiment_per_competitor || {};
+    comps.forEach(comp => {
+      const sentiment = sentiments[comp] || "neutral";
+      (byCompetitor[comp] = byCompetitor[comp] || []).push({ post: p, sentiment });
+    });
+  });
+  const names = Object.keys(byCompetitor);
+  if (!names.length) { el.innerHTML = '<div class="empty-note">No competitor mentions in the posts matching the current filters.</div>'; return; }
+
+  names.sort((a,b) => byCompetitor[b].length - byCompetitor[a].length);
+
+  let html = `<table><thead><tr><th>Competitor</th><th>Mentions</th><th>Positive</th><th>Negative</th><th>Neutral</th></tr></thead><tbody>`;
+  names.forEach(name => {
+    const rows = byCompetitor[name];
+    const pos = rows.filter(r => r.sentiment === "positive").length;
+    const neg = rows.filter(r => r.sentiment === "negative").length;
+    const neu = rows.filter(r => r.sentiment === "neutral").length;
+    html += `<tr><td>${esc(name)}</td><td>${rows.length}</td><td>${pos}</td><td>${neg}</td><td>${neu}</td></tr>`;
+  });
+  html += `</tbody></table>`;
+
+  html += `<div style="margin: 18px 0 8px 0; color: var(--muted); font-size: 0.85rem;">Expand a competitor to see the posts mentioning it:</div>`;
+  names.forEach(name => {
+    const rows = byCompetitor[name];
+    html += `<details class="comp-expander"><summary>${esc(name)} · ${rows.length} mention${rows.length !== 1 ? "s" : ""}</summary>`;
+    rows.forEach(({post, sentiment}) => {
+      const a = validAnalysis(post);
+      const sub = post.subreddit || post._subreddit || "unknown";
+      html += `<div style="margin: 10px 0;">
+        <a href="${esc(post.url||'#')}" target="_blank" rel="noopener" style="color: var(--ink); font-weight:600; text-decoration:none;">${esc(post.title||"(untitled)")}</a>
+        <div class="post-meta">r/${esc(sub)}</div>
+        ${sentimentBadge(sentiment)}
+        <div class="post-field" style="margin-top:6px;">${esc(a.pain_point_summary||"")}</div>
+      </div>`;
+    });
+    html += `</details>`;
+  });
+  el.innerHTML = html;
+}
+
+function render() {
+  const filtered = getFiltered();
+  renderKpis(filtered);
+  renderPainPoints(filtered);
+  renderCompetitors(filtered);
+}
+
+document.querySelectorAll(".tab-btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+    document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
+    btn.classList.add("active");
+    document.getElementById(`tab-${btn.dataset.tab}`).classList.add("active");
+  });
+});
+
+buildSidebar();
+render();
+</script>
+</body>
+</html>
